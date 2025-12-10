@@ -13,14 +13,11 @@ def configure_genai(api_key):
         return True
     return False
 
-def get_portfolio_analysis(client_profile, market_summary, extended_data=None, api_key=None):
+def get_portfolio_analysis(client_profile, market_summary, extended_data=None):
     """
     Generates a structured portfolio analysis using Gemini.
     Returns a JSON string.
     """
-    if api_key:
-        genai.configure(api_key=api_key)
-
     model = genai.GenerativeModel('gemini-2.5-flash')
     
     extended_info_str = json.dumps(extended_data, indent=2) if extended_data else "Not Available"
@@ -71,13 +68,10 @@ def get_portfolio_analysis(client_profile, market_summary, extended_data=None, a
     except Exception as e:
         return json.dumps({"error": f"Error generating analysis: {e}"})
 
-def chat_with_agent(query, context, api_key=None):
+def chat_with_agent(query, context):
     """
     Chat with the agent about a specific client context.
     """
-    if api_key:
-        genai.configure(api_key=api_key)
-
     model = genai.GenerativeModel('gemini-2.5-flash')
     
     prompt = f"""

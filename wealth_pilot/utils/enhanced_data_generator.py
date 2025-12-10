@@ -7,16 +7,8 @@ from faker import Faker
 
 fake = Faker()
 
-import os
-
 # Output file path
 OUTPUT_FILE = "data/clients.csv"
-
-def ensure_dir_exists(file_path):
-    directory = os.path.dirname(file_path)
-    if not os.path.exists(directory):
-        os.makedirs(directory)
-
 
 # NASDAQ and NYSE Stock Tickers - Categorized by Risk and Sector
 NASDAQ_TECH_GROWTH = ["AAPL", "MSFT", "GOOGL", "META", "NVDA", "AMD", "TSLA", "NFLX", "AMZN", "ADBE"]
@@ -306,7 +298,6 @@ def generate_enhanced_clients(num_clients=50):
             print(f"Generated {i + 1}/{num_clients} clients...")
     
     df = pd.DataFrame(clients)
-    ensure_dir_exists(OUTPUT_FILE)
     df.to_csv(OUTPUT_FILE, index=False)
     print(f"\nSuccessfully generated {num_clients} clients to {OUTPUT_FILE}")
     print(f"\nSample client data:")
