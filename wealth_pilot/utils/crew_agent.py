@@ -36,11 +36,11 @@ class Crew:
             agent = task.agent
             
             if self.verbose:
-                print(f"🤖 Agent {agent.role} is working...")
+                print(f"Agent {agent.role} is working...")
             
             # UI Callback
             if status_callback:
-                status_callback(f"🤖 Agent {agent.role} is working...")
+                status_callback(f"Agent {agent.role} is working...")
             
             # Chain of Thought Prompting with JSON enforcement
             prompt = f"""
@@ -72,7 +72,8 @@ class Crew:
                 context += f"\n\n--- Output from {agent.role} ---\n{task_result}"
                 
             except Exception as e:
-                return f"Error connecting to AI: {e}"
+                results[agent.role] = f"Error: {e}"
+                context += f"\n\n--- Error from {agent.role} ---\n{e}"
                 
         return results
 

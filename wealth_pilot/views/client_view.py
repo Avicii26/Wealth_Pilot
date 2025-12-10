@@ -391,30 +391,45 @@ def render_client_view(df_clients, api_key):
             if st.session_state.get('crew_results'):
                 results = st.session_state['crew_results']
                 
-                exp_analyst = st.expander("📊 Market Analyst Report", expanded=True)
-                with exp_analyst:
-                    try:
-                        d = json.loads(results.get("Market Analyst", "{}"))
-                        c1, c2 = st.columns(2)
-                        c1.markdown("**Opportunities**")
-                        c1.dataframe(pd.DataFrame(d.get("opportunities", [])), hide_index=True)
-                        c2.markdown("**Threats**")
-                        c2.dataframe(pd.DataFrame(d.get("threats", [])), hide_index=True)
-                    except:
-                        st.write(results.get("Market Analyst"))
+                # Check if results is a dictionary
+                if not isinstance(results, dict):
+                    st.error(f"Unexpected results format: {results}")
+                else:
+                    exp_analyst = st.expander("📊 Market Analyst Report", expanded=True)
+                    with exp_analyst:
+                        try:
+                            analyst_result = results.get("Market Analyst", "{}")
+                            d = json.loads(analyst_result)
+                            c1, c2 = st.columns(2)
+                            c1.markdown("**Opportunities**")
+                            c1.dataframe(pd.DataFrame(d.get("opportunities", [])), hide_index=True)
+                            c2.markdown("**Threats**")
+                            c2.dataframe(pd.DataFrame(d.get("threats", [])), hide_index=True)
+                        except json.JSONDecodeError:
+                            st.write(results.get("Market Analyst", "No data available"))
+                        except Exception as e:
+                            st.error(f"Error displaying analyst report: {e}")
+                            st.write(results.get("Market Analyst", "No data available"))
 
-                exp_risk = st.expander("🛡️ Risk Officer Assessment", expanded=False)
-                with exp_risk:
-                     try:
-                        d = json.loads(results.get("Risk Manager", "{}"))
-                        st.metric("Risk Score (1-10)", d.get("risk_score"))
-                        st.write(f"**Concerns:** {', '.join(d.get('concerns', []))}")
-                     except:
-                        st.write(results.get("Risk Manager"))
+                    exp_risk = st.expander("🛡️ Risk Officer Assessment", expanded=False)
+                    with exp_risk:
+                        try:
+                            risk_result = results.get("Risk Manager", "{}")
+                            d = json.loads(risk_result)
+                            st.metric("Risk Score (0-100)", d.get("risk_score", "N/A"))
+                            st.write(f"**Risk Level:** {d.get('risk_level', 'Unknown')}")
+                            st.write(f"**Summary:** {d.get('summary', 'No summary available')}")
+                            st.write(f"**Concerns:** {', '.join(d.get('concerns', []))}")
+                        except json.JSONDecodeError:
+                            st.write(results.get("Risk Manager", "No data available"))
+                        except Exception as e:
+                            st.error(f"Error displaying risk assessment: {e}")
+                            st.write(results.get("Risk Manager", "No data available"))
 
-                exp_manager = st.expander("🎩 Wealth Manager Verdict", expanded=True)
-                with exp_manager:
-                    st.markdown(results.get("Wealth Manager"))
+                    exp_manager = st.expander("🎩 Wealth Manager Verdict", expanded=True)
+                    with exp_manager:
+                        manager_result = results.get("Wealth Manager", "No strategy available")
+                        st.markdown(manager_result)
 
     # ---------------------------------------------------------
     # 2.5 Detailed Holdings (Full Width)
